@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Foto - Beach Tent</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: 'Inter', sans-serif; color: #1e293b; background: #f1f5f9;
+    }
+    .container { max-width: 960px; margin: 0 auto; padding: 0 24px; }
+
+    .login-page {
+      min-height: 100vh; display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #0c4a6e, #0ea5e9);
+    }
+    .login-card {
+      background: #fff; border-radius: 20px; padding: 48px; width: 100%; max-width: 400px;
+      box-shadow: 0 24px 48px rgba(0,0,0,0.15);
+    }
+    .login-card h1 { font-size: 1.5rem; margin-bottom: 24px; text-align: center; }
+    .login-card input {
+      width: 100%; padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+      font-size: 0.95rem; font-family: inherit; margin-bottom: 16px; outline: none;
+    }
+    .login-card input:focus { border-color: #0ea5e9; }
+    .login-card button {
+      width: 100%; padding: 12px; background: #0ea5e9; color: #fff; border: none;
+      border-radius: 40px; font-size: 1rem; font-weight: 600; cursor: pointer; font-family: inherit;
+    }
+    .login-card button:hover { background: #0284c7; }
+    .login-error { color: #ef4444; font-size: 0.85rem; text-align: center; margin-top: 12px; display: none; }
+
+    .admin-header {
+      background: #0f172a; color: #fff; padding: 16px 0; position: sticky; top: 0; z-index: 100;
+    }
+    .admin-header .container { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+    .admin-header h2 { font-size: 1.1rem; font-weight: 600; }
+    .admin-header a, .admin-header button {
+      color: #94a3b8; text-decoration: none; font-size: 0.85rem; margin-left: 16px;
+      background: none; border: none; cursor: pointer; font-family: inherit;
+    }
+    .admin-header a:hover, .admin-header button:hover { color: #fff; }
+
+    .admin-content { padding: 40px 0; }
+    .card {
+      background: #fff; border-radius: 16px; padding: 32px; margin-bottom: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+    }
+    .card h3 { font-size: 1.15rem; font-weight: 600; margin-bottom: 20px; padding-bottom: 12px; border-bottom: 1px solid #f1f5f9; display: flex; align-items: center; justify-content: space-between; }
+
+    .thumb-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 12px; margin-bottom: 16px;
+    }
+    .thumb-item {
+      border-radius: 10px; overflow: hidden; border: 3px solid #e2e8f0; cursor: pointer;
+      transition: all 0.2s; position: relative;
+    }
+    .thumb-item:hover { border-color: #94a3b8; transform: translateY(-2px); }
+    .thumb-item.active { border-color: #0ea5e9; box-shadow: 0 0 0 2px rgba(14,165,233,0.3); }
+    .thumb-item img { width: 100%; height: 80px; object-fit: cover; display: block; }
+    .thumb-item .name {
+      font-size: 0.65rem; padding: 4px 6px; text-align: center; color: #475569;
+      white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+    }
+    .thumb-item .check {
+      position: absolute; top: 4px; right: 4px; width: 20px; height: 20px; border-radius: 50%;
+      background: #0ea5e9; color: #fff; font-size: 0.7rem; display: none;
+      align-items: center; justify-content: center;
+    }
+    .thumb-item.active .check { display: flex; }
+
+    .upload-area {
+      border: 2px dashed #e2e8f0; border-radius: 12px; padding: 16px; text-align: center;
+      cursor: pointer; transition: border-color 0.2s; margin-bottom: 12px;
+    }
+    .upload-area:hover { border-color: #0ea5e9; }
+    .upload-area p { color: #64748b; font-size: 0.8rem; }
+
+    .preview-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 12px;
+      margin-bottom: 16px;
+    }
+    .preview-item {
+      position: relative; border-radius: 10px; overflow: hidden; border: 1px solid #e2e8f0;
+    }
+    .preview-item img { width: 100%; height: 100px; object-fit: cover; display: block; }
+    .preview-item .remove-btn {
+      position: absolute; top: 4px; right: 4px; background: rgba(0,0,0,0.6); color: #fff;
+      border: none; border-radius: 50%; width: 24px; height: 24px; cursor: pointer;
+      font-size: 0.8rem; display: flex; align-items: center; justify-content: center;
+    }
+
+    .current-preview {
+      max-width: 200px; max-height: 120px; border-radius: 8px; margin: 8px 0;
+      border: 1px solid #e2e8f0; display: block;
+    }
+
+    .btn {
+      padding: 8px 18px; border-radius: 40px; font-size: 0.8rem; font-weight: 600;
+      border: none; cursor: pointer; font-family: inherit; transition: all 0.2s;
+    }
+    .btn-primary { background: #0ea5e9; color: #fff; }
+    .btn-primary:hover { background: #0284c7; }
+    .btn-outline { background: none; border: 1.5px solid #e2e8f0; color: #475569; }
+    .btn-outline:hover { border-color: #94a3b8; }
+    .btn-sm { padding: 5px 12px; font-size: 0.75rem; }
+    .btn-danger { background: #ef4444; color: #fff; }
+    .btn-danger:hover { background: #dc2626; }
+    .btn-success { background: #10b981; color: #fff; }
+    .btn-success:hover { background: #059669; }
+
+    .tabs { display: flex; gap: 4px; margin-bottom: 24px; background: #f1f5f9; border-radius: 12px; padding: 4px; flex-wrap: wrap; }
+    .tab {
+      flex: 1; padding: 10px; text-align: center; border-radius: 10px; cursor: pointer;
+      font-size: 0.85rem; font-weight: 500; color: #64748b; transition: all 0.2s; border: none; background: none; font-family: inherit; min-width: 80px;
+    }
+    .tab.active { background: #fff; color: #0ea5e9; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .tab-content { display: none; }
+    .tab-content.active { display: block; }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 14px 28px; border-radius: 12px;
+      font-size: 0.9rem; font-weight: 500; opacity: 0; transition: opacity 0.3s;
+      z-index: 200; pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+
+    .help-box {
+      background: #f0f9ff; border: 1px solid #bae6fd; border-radius: 10px; padding: 12px 16px;
+      font-size: 0.8rem; color: #0369a1; margin-bottom: 16px; line-height: 1.6;
+    }
+  </style>
+</head>
+<body>
+
+<div class="login-page" id="loginPage">
+  <div class="login-card">
+    <h1>🖼️ Admin</h1>
+    <input type="text" id="loginUser" placeholder="Username" autocomplete="off" style="margin-bottom:12px;">
+    <input type="password" id="loginPass" placeholder="Password" autocomplete="off">
+    <button onclick="login()">Hyr</button>
+    <p class="login-error" id="loginError">Username ose password i gabuar (demo/demo)</p>
+  </div>
+</div>
+
+<div id="adminApp" style="display:none;">
+  <div class="admin-header">
+    <div class="container">
+      <h2>🖼️ Admin Foto — Beach Tent</h2>
+      <div>
+        <a href="index.html" target="_blank">Shiko faqen</a>
+        <button onclick="logout()">Dil</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="admin-content container">
+    <div class="help-box">
+      📁 Fotot ruhen në <strong>images/</strong> — zgjidh një ekzistuese ose ngarko të re (ruhet në localStorage).
+      Për deploy, vendosi fotot reale (.jpg/.png) në <strong>images/</strong> me emra pa hapësira (p.sh. hero.jpg, about.png, bar.jpeg, umbrella.png, gazebo.jpeg, slide1.png).
+      Default-et shfaqen në çdo pajisje edhe pa u kyçur në admin.
+    </div>
+
+    <div class="tabs">
+      <button class="tab active" onclick="switchTab('logo-tab',this)">Logo</button>
+      <button class="tab" onclick="switchTab('slides-tab',this)">Slider</button>
+      <button class="tab" onclick="switchTab('about-tab',this)">Rreth</button>
+      <button class="tab" onclick="switchTab('bar-tab',this)">Bar</button>
+      <button class="tab" onclick="switchTab('cards-tab',this)">Cadra/Gazebo</button>
+    </div>
+
+    <div class="tab-content active" id="logo-tab">
+      <div class="card">
+        <h3>Logo</h3>
+        <img class="current-preview" id="logoPreview" style="display:none;">
+        <p style="font-size:0.85rem;color:#475569;margin-bottom:12px;">Zgjidh nga images/ ose ngarko:</p>
+        <div class="thumb-grid" id="logoThumbs"></div>
+        <div class="upload-area" onclick="document.getElementById('logoUpload').click()">
+          <p>+ Ngarko logo të re (png, jpg, svg)</p>
+          <input type="file" id="logoUpload" accept="image/*" style="display:none" onchange="uploadAndSet('logo', event)">
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="removeImage('logo')">Hiq logon</button>
+        <button class="btn btn-primary btn-sm" onclick="saveLogoText()" style="margin-left:8px;">Ruaj</button>
+        <span style="margin-left:8px;font-size:0.8rem;color:#64748b;">Tekst: <input type="text" id="logoText" style="width:120px;padding:4px 8px;border:1px solid #e2e8f0;border-radius:6px;font-size:0.8rem;" placeholder="Beach Tent"></span>
+      </div>
+    </div>
+
+    <div class="tab-content" id="slides-tab">
+      <div class="card">
+        <h3>Slider — fotot e ballinës</h3>
+        <p style="font-size:0.85rem;color:#64748b;margin-bottom:12px;">Zgjidh foto nga images/ për slider:</p>
+        <div class="thumb-grid" id="slideThumbs"></div>
+        <div class="preview-grid" id="slidePreview"></div>
+        <div class="upload-area" onclick="document.getElementById('slideUpload').click()">
+          <p>+ Shto foto të re në slider</p>
+          <input type="file" id="slideUpload" accept="image/*" style="display:none" onchange="addSlideUpload(event)">
+        </div>
+      </div>
+    </div>
+
+    <div class="tab-content" id="about-tab">
+      <div class="card">
+        <h3>Foto — Seksioni Rreth (About)</h3>
+        <img class="current-preview" id="aboutPreview" style="display:none;">
+        <p style="font-size:0.85rem;color:#475569;margin-bottom:12px;">Zgjidh nga images/ ose ngarko:</p>
+        <div class="thumb-grid" id="aboutThumbs"></div>
+        <div class="upload-area" onclick="document.getElementById('aboutUpload').click()">
+          <p>+ Ngarko foto të re</p>
+          <input type="file" id="aboutUpload" accept="image/*" style="display:none" onchange="uploadAndSet('about', event)">
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="removeImage('about')">Hiq</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="bar-tab">
+      <div class="card">
+        <h3>Foto — Seksioni Bar / Aperitiv</h3>
+        <img class="current-preview" id="barPreview" style="display:none;">
+        <p style="font-size:0.85rem;color:#475569;margin-bottom:12px;">Zgjidh nga images/ ose ngarko:</p>
+        <div class="thumb-grid" id="barThumbs"></div>
+        <div class="upload-area" onclick="document.getElementById('barUpload').click()">
+          <p>+ Ngarko foto të re</p>
+          <input type="file" id="barUpload" accept="image/*" style="display:none" onchange="uploadAndSet('bar', event)">
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="removeImage('bar')">Hiq</button>
+      </div>
+    </div>
+
+    <div class="tab-content" id="cards-tab">
+      <div class="card">
+        <h3>Foto — Cadra (Umbrella card)</h3>
+        <img class="current-preview" id="umbPreview" style="display:none;">
+        <p style="font-size:0.85rem;color:#475569;margin-bottom:12px;">Zgjidh nga images/ ose ngarko:</p>
+        <div class="thumb-grid" id="umbThumbs"></div>
+        <div class="upload-area" onclick="document.getElementById('umbUpload').click()">
+          <p>+ Ngarko foto të re</p>
+          <input type="file" id="umbUpload" accept="image/*" style="display:none" onchange="uploadAndSet('umb', event)">
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="removeImage('umb')">Hiq</button>
+      </div>
+      <div class="card">
+        <h3>Foto — Gazebo</h3>
+        <img class="current-preview" id="gazeboPreview" style="display:none;">
+        <p style="font-size:0.85rem;color:#475569;margin-bottom:12px;">Zgjidh nga images/ ose ngarko:</p>
+        <div class="thumb-grid" id="gazeboThumbs"></div>
+        <div class="upload-area" onclick="document.getElementById('gazeboUpload').click()">
+          <p>+ Ngarko foto të re</p>
+          <input type="file" id="gazeboUpload" accept="image/*" style="display:none" onchange="uploadAndSet('gazebo', event)">
+        </div>
+        <button class="btn btn-outline btn-sm" onclick="removeImage('gazebo')">Hiq</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script src="js/firebase.js"></script>
+<script>
+  // Available images in the images/ folder
+  const IMAGE_FILES = [
+    'hero.jpg', 'about.png', 'bar.png', 'umbrella.png', 'gazebo.jpeg', 'slide1.png', 'slide1.jpg', 'aperativ.png', 'logo.jpeg'
+  ];
+
+  function login() {
+    const user = document.getElementById('loginUser').value.trim();
+    const pass = document.getElementById('loginPass').value.trim();
+    if (user === 'demo' && pass === 'demo') {
+      localStorage.setItem('bt_admin_foto', '1');
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('adminApp').style.display = 'block';
+      init();
+    } else {
+      document.getElementById('loginError').style.display = 'block';
+    }
+  }
+
+  function logout() {
+    localStorage.removeItem('bt_admin_foto');
+    location.reload();
+  }
+
+  (function() {
+    if (localStorage.getItem('bt_admin_foto')) {
+      document.getElementById('loginPage').style.display = 'none';
+      document.getElementById('adminApp').style.display = 'block';
+      init();
+    }
+  })();
+
+  function switchTab(id, btn) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+    btn.classList.add('active');
+    document.getElementById(id).classList.add('active');
+    // Refresh thumbs for visible tab
+    const tabId = id.replace('-tab', '');
+    if (['logo','about','bar','umb','gazebo'].includes(tabId)) renderThumbs(tabId);
+    if (tabId === 'slides') { renderSlideThumbs(); renderSlides(); }
+  }
+
+  // --- Image picker from images/ folder ---
+  function getImagePath(filename) {
+    return 'images/' + filename;
+  }
+
+  function renderThumbs(key) {
+    const container = document.getElementById(key + 'Thumbs');
+    if (!container) return;
+    const current = localStorage.getItem('bt_img_' + key);
+    container.innerHTML = '';
+    IMAGE_FILES.forEach(f => {
+      const div = document.createElement('div');
+      div.className = 'thumb-item' + (current === getImagePath(f) ? ' active' : '');
+      div.innerHTML = `<img src="${getImagePath(f)}" alt="${f}"><div class="name">${f}</div><div class="check">✓</div>`;
+      div.onclick = () => selectImage(key, getImagePath(f));
+      container.appendChild(div);
+    });
+    // Show current preview
+    const preview = document.getElementById(key + 'Preview');
+    if (current) {
+      preview.src = current;
+      preview.style.display = 'block';
+    } else {
+      preview.style.display = 'none';
+    }
+  }
+
+  function selectImage(key, path) {
+    localStorage.setItem('bt_img_' + key, path);
+    const preview = document.getElementById(key + 'Preview');
+    preview.src = path;
+    preview.style.display = 'block';
+    renderThumbs(key);
+    showToast('Foto u vendos: ' + path);
+  }
+
+  function uploadAndSet(key, e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      localStorage.setItem('bt_img_' + key, ev.target.result);
+      const preview = document.getElementById(key + 'Preview');
+      preview.src = ev.target.result;
+      preview.style.display = 'block';
+      renderThumbs(key);
+      showToast('Foto e ngarkuar dhe vendosur për ' + key);
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeImage(key) {
+    localStorage.removeItem('bt_img_' + key);
+    const preview = document.getElementById(key + 'Preview');
+    if (preview) preview.style.display = 'none';
+    const container = document.getElementById(key + 'Thumbs');
+    if (container) {
+      container.querySelectorAll('.thumb-item').forEach(el => el.classList.remove('active'));
+    }
+    showToast('Foto u hoq');
+  }
+
+  // --- Logo ---
+  function saveLogoText() {
+    const text = document.getElementById('logoText').value.trim() || 'Beach Tent';
+    localStorage.setItem('bt_logo_text', text);
+    showToast('Logo teksti u ruajt');
+  }
+
+  // --- Slides ---
+  function getSlides() {
+    try { return JSON.parse(localStorage.getItem('bt_slides')) || []; } catch(e) { return []; }
+  }
+
+  function saveSlides(slides) {
+    localStorage.setItem('bt_slides', JSON.stringify(slides));
+    renderSlides();
+  }
+
+  function renderSlideThumbs() {
+    const container = document.getElementById('slideThumbs');
+    container.innerHTML = '';
+    IMAGE_FILES.forEach(f => {
+      const div = document.createElement('div');
+      div.className = 'thumb-item';
+      div.innerHTML = `<img src="${getImagePath(f)}" alt="${f}"><div class="name">${f}</div>`;
+      div.onclick = () => {
+        const slides = getSlides();
+        slides.push(getImagePath(f));
+        saveSlides(slides);
+        showToast('Foto u shtua në slider: ' + f);
+      };
+      container.appendChild(div);
+    });
+  }
+
+  function addSlideUpload(e) {
+    const file = e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = function(ev) {
+      const slides = getSlides();
+      slides.push(ev.target.result);
+      saveSlides(slides);
+      showToast('Foto u shtua në slider');
+    };
+    reader.readAsDataURL(file);
+  }
+
+  function removeSlide(index) {
+    const slides = getSlides();
+    slides.splice(index, 1);
+    saveSlides(slides);
+  }
+
+  function renderSlides() {
+    const container = document.getElementById('slidePreview');
+    const slides = getSlides();
+    container.innerHTML = '';
+    if (slides.length === 0) {
+      container.innerHTML = '<p style="color:#94a3b8;font-size:0.85rem;grid-column:1/-1;text-align:center;padding:24px;">Nuk ka foto në slider. Kliko një foto më lart për ta shtuar.</p>';
+      return;
+    }
+    slides.forEach((src, i) => {
+      const div = document.createElement('div');
+      div.className = 'preview-item';
+      div.innerHTML = `<img src="${src}" alt="Slide ${i+1}"><button class="remove-btn" onclick="removeSlide(${i})">×</button>`;
+      container.appendChild(div);
+    });
+  }
+
+  function init() {
+    // Logo
+    const logo = localStorage.getItem('bt_logo_img');
+    if (logo) { document.getElementById('logoPreview').src = logo; document.getElementById('logoPreview').style.display = 'block'; }
+    const logoText = localStorage.getItem('bt_logo_text');
+    if (logoText) document.getElementById('logoText').value = logoText;
+    renderThumbs('logo');
+
+    // Section images
+    ['about', 'bar', 'umb', 'gazebo'].forEach(renderThumbs);
+
+    // Slides
+    renderSlideThumbs();
+    renderSlides();
+  }
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+</script>
+</body>
+</html>

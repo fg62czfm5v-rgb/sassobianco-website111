@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="sq">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beach Tent Reserve</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    html { scroll-behavior: smooth; }
+    body {
+      font-family: 'Inter', sans-serif;
+      color: #1e293b;
+      background: #f8fafc;
+      line-height: 1.6;
+    }
+    a { text-decoration: none; color: inherit; }
+    img { max-width: 100%; display: block; }
+
+    .container { max-width: 1120px; margin: 0 auto; padding: 0 24px; }
+
+    /* Navbar */
+    nav {
+      position: fixed; top: 0; width: 100%; z-index: 100;
+      background: rgba(255,255,255,0.85); backdrop-filter: blur(12px);
+      border-bottom: 1px solid rgba(0,0,0,0.06);
+    }
+    nav .container {
+      display: flex; align-items: center; justify-content: space-between;
+      height: 64px;
+    }
+    nav .logo { font-weight: 700; font-size: 1.25rem; letter-spacing: -0.02em; display: flex; align-items: center; gap: 8px; }
+    nav .logo img { height: 36px; width: auto; border-radius: 4px; }
+    nav .nav-links { display: flex; gap: 32px; font-size: 0.9rem; font-weight: 500; }
+    nav .nav-links a { transition: color 0.2s; }
+    nav .nav-links a:hover { color: #0ea5e9; }
+    .nav-cta {
+      background: #0ea5e9; color: #fff; padding: 8px 20px; border-radius: 40px;
+      font-size: 0.85rem; font-weight: 600; transition: background 0.2s;
+    }
+    .nav-cta:hover { background: #0284c7; }
+
+    /* WhatsApp float */
+    .wa-float {
+      position: fixed; bottom: 90px; right: 24px; z-index: 9998;
+      width: 56px; height: 56px; border-radius: 50%; background: #25D366;
+      color: #fff; border: none; cursor: pointer; display: flex; align-items: center; justify-content: center;
+      font-size: 1.6rem; box-shadow: 0 4px 16px rgba(37,211,102,0.3);
+      transition: transform 0.2s; text-decoration: none;
+    }
+    .wa-float:hover { transform: scale(1.05); }
+
+    /* Lang switcher */
+    .lang-switch { display: flex; gap: 6px; align-items: center; }
+    .lang-btn {
+      width: 28px; height: 20px; border-radius: 4px; border: 2px solid transparent;
+      cursor: pointer; transition: all 0.2s; padding: 0; overflow: hidden;
+      font-size: 1rem; line-height: 1; display: flex; align-items: center; justify-content: center;
+      background: none;
+    }
+    .lang-btn.active { border-color: #0ea5e9; }
+    .lang-btn:hover { opacity: 0.8; }
+
+    /* Hero */
+    .hero {
+      min-height: 100vh; display: flex; align-items: center; position: relative;
+      overflow: hidden;
+    }
+    .hero-bg {
+      position: absolute; inset: 0; z-index: 0;
+      background: linear-gradient(135deg, #0c4a6e 0%, #0ea5e9 100%);
+      transition: background 0.5s;
+    }
+    .hero-bg::before {
+      content: ''; position: absolute; inset: 0;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1440 320"><path fill="rgba(255,255,255,0.03)" d="M0,160L48,176C96,192,192,224,288,213.3C384,203,480,149,576,138.7C672,128,768,160,864,165.3C960,171,1056,149,1152,138.7C1248,128,1344,128,1392,128L1440,128L1440,320L1392,320C1344,320,1248,320,1152,320C1056,320,960,320,864,320C768,320,672,320,576,320C480,320,384,320,288,320C192,320,96,320,48,320L0,320Z"/></svg>') no-repeat bottom / cover;
+      pointer-events: none; z-index: 1;
+    }
+    .hero-slide {
+      position: absolute; inset: 0; z-index: 0; opacity: 0; transition: opacity 0.8s;
+      background-size: cover; background-position: center;
+    }
+    .hero-slide.active { opacity: 0.25; }
+    .hero-dots {
+      position: absolute; bottom: 40px; left: 50%; transform: translateX(-50%); z-index: 2;
+      display: flex; gap: 10px;
+    }
+    .hero-dots button {
+      width: 12px; height: 12px; border-radius: 50%; border: 2px solid rgba(255,255,255,0.5);
+      background: transparent; cursor: pointer; transition: all 0.3s; padding: 0;
+    }
+    .hero-dots button.active { background: #fff; border-color: #fff; }
+    .hero-content { position: relative; z-index: 2; color: #fff; max-width: 640px; padding: 120px 0 80px; }
+    .hero-badge {
+      display: inline-block; background: rgba(255,255,255,0.15); backdrop-filter: blur(4px);
+      padding: 6px 16px; border-radius: 40px; font-size: 0.8rem; font-weight: 500;
+      letter-spacing: 0.4px; margin-bottom: 24px;
+    }
+    .hero h1 { font-size: 3.5rem; font-weight: 700; line-height: 1.1; letter-spacing: -0.03em; margin-bottom: 20px; }
+    .hero p { font-size: 1.15rem; opacity: 0.85; margin-bottom: 32px; max-width: 520px; }
+    .hero-btns { display: flex; gap: 12px; flex-wrap: wrap; }
+    .btn-primary {
+      display: inline-block; background: #fff; color: #0c4a6e; padding: 12px 32px;
+      border-radius: 40px; font-weight: 600; font-size: 0.95rem; transition: all 0.2s;
+    }
+    .btn-primary:hover { transform: translateY(-2px); box-shadow: 0 8px 24px rgba(0,0,0,0.15); }
+    .btn-outline-light {
+      display: inline-block; border: 1.5px solid rgba(255,255,255,0.4); color: #fff;
+      padding: 12px 32px; border-radius: 40px; font-weight: 500; font-size: 0.95rem;
+      transition: all 0.2s;
+    }
+    .btn-outline-light:hover { border-color: #fff; background: rgba(255,255,255,0.1); }
+    .hero-visual {
+      position: absolute; right: -5%; top: 50%; transform: translateY(-50%);
+      width: 50%; height: 70%; border-radius: 24px; overflow: hidden;
+      background: url('data:image/svg+xml,<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 800 600"><rect fill="rgba(255,255,255,0.05)" width="800" height="600"/><circle cx="400" cy="300" r="200" fill="rgba(255,255,255,0.06)"/><circle cx="400" cy="300" r="120" fill="rgba(255,255,255,0.04)"/><path d="M200 350 Q300 250 400 350 Q500 250 600 350" stroke="rgba(255,255,255,0.08)" fill="none" stroke-width="2"/></svg>') no-repeat center / cover;
+    }
+    @media (max-width: 768px) {
+      .hero h1 { font-size: 2.2rem; }
+      .hero-visual { display: none; }
+      nav .nav-links { display: none; }
+      .lang-switch { margin-left: auto; }
+    }
+
+    /* About */
+    .about { padding: 100px 0; background: #fff; }
+    .about-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .about h2 { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 20px; }
+    .about p { color: #475569; font-size: 1.05rem; margin-bottom: 16px; }
+    .about-image {
+      width: 100%; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden;
+      background: linear-gradient(135deg, #e0f2fe, #bae6fd);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; color: #0ea5e9; background-size: cover; background-position: center;
+    }
+    @media (max-width: 768px) { .about-grid { grid-template-columns: 1fr; gap: 32px; } .about h2 { font-size: 1.8rem; } }
+
+    /* Spots */
+    .spots { padding: 100px 0; background: #f1f5f9; }
+    .spots h2 { text-align: center; font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .spots-sub { text-align: center; color: #64748b; margin-bottom: 48px; }
+    .spots-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 32px; }
+    .spot-card {
+      background: #fff; border-radius: 20px; overflow: hidden; box-shadow: 0 1px 4px rgba(0,0,0,0.04);
+      transition: transform 0.2s, box-shadow 0.2s;
+    }
+    .spot-card:hover { transform: translateY(-4px); box-shadow: 0 12px 32px rgba(0,0,0,0.06); }
+    .spot-image {
+      height: 200px; display: flex; align-items: center; justify-content: center;
+      font-size: 3rem; background-size: cover; background-position: center;
+    }
+    .spot-image.umbrella { background: linear-gradient(135deg, #fef9c3, #fde047); }
+    .spot-image.gazebo { background: linear-gradient(135deg, #d1fae5, #6ee7b7); }
+    .spot-body { padding: 24px; }
+    .spot-tag {
+      display: inline-block; background: #f1f5f9; padding: 4px 12px; border-radius: 20px;
+      font-size: 0.75rem; font-weight: 600; color: #475569; margin-bottom: 8px;
+    }
+    .spot-body h3 { font-size: 1.3rem; font-weight: 600; margin-bottom: 8px; }
+    .spot-body p { color: #64748b; font-size: 0.9rem; margin-bottom: 16px; }
+    .spot-price { font-size: 1.5rem; font-weight: 700; }
+    .spot-price small { font-size: 0.8rem; font-weight: 400; color: #64748b; }
+    .spot-btn {
+      display: inline-block; margin-top: 12px; background: #0ea5e9; color: #fff;
+      padding: 10px 24px; border-radius: 40px; font-size: 0.85rem; font-weight: 600;
+      border: none; cursor: pointer; transition: background 0.2s;
+    }
+    .spot-btn:hover { background: #0284c7; }
+    @media (max-width: 768px) { .spots-grid { grid-template-columns: 1fr; } .spots h2 { font-size: 1.8rem; } }
+
+    /* Booking */
+    .booking { padding: 100px 0; background: #fff; }
+    .booking h2 { text-align: center; font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; margin-bottom: 8px; }
+    .booking-sub { text-align: center; color: #64748b; margin-bottom: 48px; }
+    .booking-form {
+      max-width: 640px; margin: 0 auto; background: #f8fafc; border-radius: 20px;
+      padding: 40px; border: 1px solid #e2e8f0;
+    }
+    .form-group { margin-bottom: 24px; }
+    .form-group label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 6px; color: #334155; }
+    .form-group input, .form-group select {
+      width: 100%; padding: 12px 16px; border: 1.5px solid #e2e8f0; border-radius: 12px;
+      font-size: 0.95rem; font-family: inherit; background: #fff; transition: border 0.2s;
+      outline: none;
+    }
+    .form-group input:focus, .form-group select:focus { border-color: #0ea5e9; }
+
+    .spot-selector { display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px; margin-bottom: 8px; }
+    .spot-selector button {
+      aspect-ratio: 1; border: 1.5px solid #e2e8f0; border-radius: 10px;
+      background: #fff; font-size: 0.85rem; font-weight: 500; cursor: pointer;
+      transition: all 0.15s; font-family: inherit; position: relative;
+    }
+    .spot-selector button:hover { border-color: #0ea5e9; transform: translateY(-2px); }
+    .spot-selector button.selected { background: #0ea5e9; color: #fff; border-color: #0ea5e9; }
+    .spot-selector button.taken { background: #f1f5f9; color: #94a3b8; cursor: not-allowed; border-color: #e2e8f0; }
+
+    /* Beach map — cinema style seat picker */
+    .beach-map {
+      background: #1e293b; border-radius: 20px; padding: 0; margin-bottom: 16px;
+      overflow: hidden; position: relative;
+    }
+    .beach-map .screen-area {
+      background: linear-gradient(180deg, #0c4a6e, #0ea5e9); padding: 20px 16px 28px;
+      text-align: center; position: relative;
+    }
+    .beach-map .screen-area::after {
+      content: ''; position: absolute; bottom: -12px; left: 10%; right: 10%;
+      height: 24px; background: rgba(255,255,255,0.1); border-radius: 50%;
+      filter: blur(8px);
+    }
+    .beach-map .screen-area .sea-text {
+      font-size: 1.6rem; color: #fff; font-weight: 700; letter-spacing: 6px;
+      text-shadow: 0 2px 12px rgba(0,0,0,0.3);
+    }
+    .beach-map .screen-area .sea-sub {
+      font-size: 0.7rem; color: rgba(255,255,255,0.6); text-transform: uppercase;
+      letter-spacing: 3px; margin-top: 4px;
+    }
+    .beach-map .seats-wrap {
+      padding: 20px 12px 16px; background: #0f172a;
+    }
+    .beach-map .seats-wrap .row-label {
+      font-size: 0.6rem; color: #475569; text-align: center; margin-bottom: 4px;
+      text-transform: uppercase; letter-spacing: 2px;
+    }
+    .beach-map .rows { display: flex; flex-direction: column; gap: 6px; }
+    .beach-map .row {
+      display: grid; grid-template-columns: 24px repeat(6, 1fr); gap: 5px; align-items: center;
+    }
+    .beach-map .row .rnum {
+      font-size: 0.6rem; color: #475569; font-weight: 600; text-align: center;
+    }
+    .beach-map .row .seat {
+      aspect-ratio: 1; border-radius: 8px 8px 4px 4px; border: none;
+      background: #334155; display: flex; align-items: center; justify-content: center;
+      font-size: 0.7rem; font-weight: 600; color: #94a3b8; cursor: pointer;
+      transition: all 0.15s; font-family: inherit; position: relative;
+    }
+    .beach-map .row .seat::before {
+      content: ''; position: absolute; bottom: -2px; left: 4px; right: 4px;
+      height: 3px; background: #1e293b; border-radius: 0 0 2px 2px;
+    }
+    .beach-map .row .seat:hover { background: #475569; color: #fff; transform: translateY(-2px); }
+    .beach-map .row .seat.selected { background: #0ea5e9; color: #fff; box-shadow: 0 0 12px rgba(14,165,233,0.4); }
+    .beach-map .row .seat.selected::before { background: #0284c7; }
+    .beach-map .row .seat.taken { background: #1e293b; color: #334155; cursor: not-allowed; }
+    .beach-map .row .seat.taken::before { background: #0f172a; }
+    .beach-map .row .seat .seat-icon { font-size: 0.6rem; }
+
+    @media (max-width: 500px) {
+      .beach-map .row .seat { font-size: 0.6rem; }
+      .beach-map .row { gap: 3px; grid-template-columns: 18px repeat(6, 1fr); }
+      .beach-map .seats-wrap { padding: 12px 6px 12px; }
+      .beach-map .screen-area .sea-text { font-size: 1.2rem; }
+    }
+
+    .spot-selector-wrap { display: none; }
+
+    .spot-selector-wrap { display: none; }
+
+    .spot-legend { display: flex; gap: 24px; font-size: 0.8rem; color: #64748b; margin-bottom: 24px; }
+    .spot-legend span { display: flex; align-items: center; gap: 6px; }
+    .spot-legend .dot {
+      width: 14px; height: 14px; border-radius: 4px; display: inline-block;
+    }
+    .dot.available { background: #fff; border: 1.5px solid #e2e8f0; }
+    .dot.selected-dot { background: #0ea5e9; }
+    .dot.taken-dot { background: #f1f5f9; border: 1.5px solid #e2e8f0; }
+
+    .total-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 16px 0; border-top: 1.5px solid #e2e8f0; margin-top: 8px;
+      font-weight: 600; font-size: 1.1rem;
+    }
+    .btn-submit {
+      width: 100%; padding: 14px; background: #0ea5e9; color: #fff; border: none;
+      border-radius: 40px; font-size: 1rem; font-weight: 600; cursor: pointer;
+      font-family: inherit; transition: background 0.2s; margin-top: 8px;
+    }
+    .btn-submit:hover { background: #0284c7; }
+    @media (max-width: 768px) {
+      .booking h2 { font-size: 1.8rem; }
+      .booking-form { padding: 24px; }
+    }
+
+    /* Bar Section */
+    .bar-section { padding: 100px 0; background: #f1f5f9; }
+    .bar-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; }
+    .bar-image {
+      width: 100%; aspect-ratio: 4/3; border-radius: 16px; overflow: hidden;
+      background: linear-gradient(135deg, #fed7aa, #fdba74);
+      display: flex; align-items: center; justify-content: center; font-size: 3rem;
+      order: 1; background-size: cover; background-position: center;
+    }
+    .bar-content { order: 2; }
+    .bar-content h2 { font-size: 2.5rem; font-weight: 700; letter-spacing: -0.03em; line-height: 1.2; margin-bottom: 20px; }
+    .bar-content p { color: #475569; font-size: 1.05rem; }
+    @media (max-width: 768px) {
+      .bar-grid { grid-template-columns: 1fr; gap: 32px; }
+      .bar-image { order: 0; } .bar-content { order: 1; }
+      .bar-content h2 { font-size: 1.8rem; }
+    }
+
+    /* Footer */
+    footer { background: #0f172a; color: #fff; padding: 64px 0 32px; }
+    footer a:hover { color: #0ea5e9; }
+    .footer-grid { display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 48px; margin-bottom: 48px; }
+    .footer-brand h3 { font-size: 1.3rem; margin-bottom: 12px; }
+    .footer-brand p { color: #94a3b8; font-size: 0.9rem; max-width: 300px; }
+    .footer-col h4 { font-size: 0.85rem; text-transform: uppercase; letter-spacing: 1px; margin-bottom: 16px; color: #64748b; }
+    .footer-col a, .footer-col p { display: block; color: #cbd5e1; font-size: 0.9rem; margin-bottom: 8px; }
+    .footer-bottom {
+      border-top: 1px solid #1e293b; padding-top: 24px; text-align: center;
+      color: #64748b; font-size: 0.85rem; display: flex; justify-content: center; gap: 16px; flex-wrap: wrap;
+    }
+    .footer-bottom a { color: #64748b; }
+    .footer-bottom a:hover { color: #0ea5e9; }
+    @media (max-width: 768px) { .footer-grid { grid-template-columns: 1fr; gap: 32px; } }
+
+    .toast {
+      position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%);
+      background: #0f172a; color: #fff; padding: 14px 28px; border-radius: 12px;
+      font-size: 0.9rem; font-weight: 500; opacity: 0; transition: opacity 0.3s;
+      z-index: 200; pointer-events: none;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+
+<nav>
+  <div class="container">
+    <div class="logo" id="siteLogo">Beach Tent</div>
+    <div class="lang-switch">
+      <button class="lang-btn active" data-lang="sq" onclick="setLang('sq')" title="Shqip">🇦🇱</button>
+      <button class="lang-btn" data-lang="en" onclick="setLang('en')" title="English">🇬🇧</button>
+    </div>
+    <div class="nav-links">
+      <a href="#about" data-i18n="nav_lokali">Lokali</a>
+      <a href="#spots" data-i18n="nav_cadra">Cadra &amp; Gazebo</a>
+      <a href="#book" data-i18n="nav_rezervo">Rezervo</a>
+      <a href="#contact" data-i18n="nav_kontakt">Kontakt</a>
+    </div>
+    <a href="#book" class="nav-cta" data-i18n="nav_rezervo_btn">Rezervo</a>
+  </div>
+</nav>
+
+<section class="hero" id="top">
+  <div class="hero-bg" id="heroBg">
+    <div class="hero-slide" id="heroSlide0" style="background-image:url('images/hero.jpg');"></div>
+    <div class="hero-slide" id="heroSlide1" style="background-image:url('images/slide1.png');"></div>
+    <div class="hero-slide" id="heroSlide2"></div>
+  </div>
+  <div class="hero-dots" id="heroDots"></div>
+  <div class="container hero-content">
+    <div class="hero-badge" data-i18n="hero_badge">Beach Club · Adriatik</div>
+    <h1 data-i18n="hero_title">Dielli, deti dhe një vend që të pret.</h1>
+    <p data-i18n="hero_desc">30 cadra dhe 2 gazebo direkt mbi rërë. Rezervo vendin tënd në pak sekonda dhe shijo një ditë të vërtetë mesdhetare.</p>
+    <div class="hero-btns">
+      <a href="#book" class="btn-primary" data-i18n="hero_btn1">Rezervo tani</a>
+      <a href="#spots" class="btn-outline-light" data-i18n="hero_btn2">Shiko çmimet</a>
+    </div>
+  </div>
+  <div class="hero-visual"></div>
+</section>
+
+<section class="about" id="about">
+  <div class="container about-grid">
+    <div>
+      <h2 data-i18n="about_title">Një copë Mesdhe e shtruar mbi rërë të artë.</h2>
+      <p data-i18n="about_p1">Te Sasso Beach kujdesemi për çdo detaj — nga shtroja e freskët në mëngjes deri tek aperitivi në perëndim. Ardhja jote duhet të jetë vetëm një gjë: e thjeshtë.</p>
+      <p data-i18n="about_p2">Prandaj kemi bërë rezervimin online, kështu që dita jote fillon në momentin që mbërrin.</p>
+    </div>
+    <div class="about-image" id="aboutImage" style="background-image:url('images/about.png');background-size:cover;background-position:center;">🏖️</div>
+  </div>
+</section>
+
+<section class="spots" id="spots">
+  <div class="container">
+    <h2 data-i18n="spots_title">Cadra dhe Gazebo</h2>
+    <p class="spots-sub" data-i18n="spots_sub">Zgjidh vendin tënd ideal për një ditë në plazh.</p>
+    <div class="spots-grid">
+      <div class="spot-card">
+        <div class="spot-image umbrella" id="umbImage" style="background-image:url('images/umbrella.png');background-size:cover;background-position:center;">⛱️</div>
+        <div class="spot-body">
+          <span class="spot-tag" data-i18n="spots_umb_tag">30 të disponueshme</span>
+          <h3 data-i18n="spots_umb_title">Cadra në plazh</h3>
+          <p data-i18n="spots_umb_desc">Cadër me dy shezlonge, peshqir dhe shërbim direkt nga bar-i ynë. Pamje e drejtpërdrejtë nga deti.</p>
+          <div class="spot-price">1,000 lekë <small data-i18n="spots_price_day">≈ 10 € / ditë</small></div>
+          <a href="#book" class="spot-btn" data-i18n="spots_btn">Rezervo</a>
+        </div>
+      </div>
+      <div class="spot-card">
+        <div class="spot-image gazebo" id="gazeboImage" style="background-image:url('images/gazebo.jpeg');background-size:cover;background-position:center;">🏕️</div>
+        <div class="spot-body">
+          <span class="spot-tag" data-i18n="spots_gaz_tag">Vetëm 2 — ekskluzive</span>
+          <h3 data-i18n="spots_gaz_title">Gazebo Premium</h3>
+          <p data-i18n="spots_gaz_desc">Gazebo private me perde liri, krevat të madh dhe shezlonge. Privatësi dhe hije e plotë gjatë gjithë ditës.</p>
+          <div class="spot-price">3,000 lekë <small data-i18n="spots_price_day_gaz">≈ 30 € / ditë</small></div>
+          <a href="#book" class="spot-btn" data-i18n="spots_btn">Rezervo</a>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="booking" id="book">
+  <div class="container">
+    <h2 data-i18n="book_title">Rezervim Online</h2>
+    <p class="booking-sub" data-i18n="book_sub">Zgjidh datën dhe vendin tënd. Pagesa bëhet në vend kur mbërrin.</p>
+    <form class="booking-form" id="bookingForm">
+      <div class="form-group">
+        <label for="date" data-i18n="book_date">Data</label>
+        <input type="date" id="date" required>
+      </div>
+      <div class="form-group">
+        <label for="type" data-i18n="book_type">Lloji</label>
+        <select id="type">
+          <option value="cadër" data-i18n="book_type_umb">Cadër — 1,000 lekë</option>
+          <option value="gazebo" data-i18n="book_type_gaz">Gazebo — 3,000 lekë</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label><span data-i18n="book_available">Të disponueshme</span>: <span id="availableCount">30</span> / 30</label>
+        <div class="beach-map" id="beachMap">
+          <div class="screen-area">
+            <div class="sea-text">🌊 DETI</div>
+            <div class="sea-sub">Beach Club · Adriatik</div>
+          </div>
+          <div class="seats-wrap">
+            <div class="row-label">— vendet —</div>
+            <div class="rows" id="beachRows"></div>
+          </div>
+        </div>
+        <div class="spot-selector-wrap">
+          <div class="spot-selector" id="spotSelector"></div>
+        </div>
+        <div class="spot-legend">
+          <span><span class="dot available"></span> <span data-i18n="book_free">E lirë</span></span>
+          <span><span class="dot selected-dot"></span> <span data-i18n="book_selected">E zgjedhur</span></span>
+          <span><span class="dot taken-dot"></span> <span data-i18n="book_taken">E zënë</span></span>
+        </div>
+      </div>
+      <div class="form-group">
+        <label for="name" data-i18n="book_name">Emri</label>
+        <input type="text" id="name" data-i18n-placeholder="book_name_ph" placeholder="Emri yt" required>
+      </div>
+      <div class="form-group">
+        <label for="phone" data-i18n="book_phone">Telefoni</label>
+        <input type="tel" id="phone" data-i18n-placeholder="book_phone_ph" placeholder="+355 6X XXX XXX" required>
+      </div>
+      <div class="total-row">
+        <span data-i18n="book_total">Totali:</span>
+        <span id="totalPrice">1,000 lekë (≈ 10 €)</span>
+      </div>
+      <button type="submit" class="btn-submit" data-i18n="book_submit">Konfirmo rezervimin</button>
+    </form>
+  </div>
+</section>
+
+<section class="bar-section">
+  <div class="container bar-grid">
+    <div class="bar-content">
+      <h2 data-i18n="bar_title">Aperitivi më i bukur i ditës.</h2>
+      <p data-i18n="bar_desc">Spritz me akull, peshk i freskët, makarona shtëpie dhe muzika që ndjek diellin. Çdo gjë e jona është menduar për të të mbajtur këtu edhe pas perëndimit.</p>
+    </div>
+    <div class="bar-image" id="barImage" style="background-image:url('images/bar.png');background-size:cover;background-position:center;">🍸</div>
+  </div>
+</section>
+
+<section style="padding:0;">
+  <div style="width:100%;height:400px;">
+    <iframe
+      src="https://www.google.com/maps?q=Sasso+Bianco+Ristorante+Durres+Albania&output=embed&z=15"
+      width="100%" height="100%" style="border:0;" allowfullscreen="" loading="lazy" referrerpolicy="no-referrer-when-downgrade">
+    </iframe>
+  </div>
+</section>
+
+<footer id="contact">
+  <div class="container">
+    <div class="footer-grid">
+      <div class="footer-brand">
+        <h3>Beach Tent</h3>
+        <p data-i18n="footer_brand">Beach bar &amp; rezervime · Sezoni veror</p>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_contact">Kontakt</h4>
+        <p data-i18n="footer_location">Shkëmbi i Kavajës, Durrës</p>
+        <a href="tel:+355694258630">+355 69 425 8630</a>
+        <a href="mailto:info@beachtent.al">info@beachtent.al</a>
+        <a href="https://wa.me/355694258630" target="_blank" rel="noopener" style="display:flex;align-items:center;gap:6px;color:#25D366;font-weight:500;">📱 WhatsApp</a>
+      </div>
+      <div class="footer-col">
+        <h4 data-i18n="footer_hours_title">Orari</h4>
+        <p data-i18n="footer_hours">09:00 – 24:00</p>
+        <p data-i18n="footer_hours_sub">Çdo ditë gjatë sezonit</p>
+      </div>
+    </div>
+    <div class="footer-bottom">
+      <span data-i18n="footer_copy">© 2026 Beach Tent. Të gjitha të drejtat e rezervuara.</span>
+      <span>
+        <a href="staff.html" data-i18n="footer_staff">Stafi</a>
+        <a href="admin-foto.html" style="margin-left:12px;">Admin</a>
+      </span>
+    </div>
+    <div style="text-align:center;margin-top:24px;padding-top:24px;border-top:1px solid #1e293b;">
+      <p style="color:#475569;font-size:0.8rem;max-width:400px;margin:0 auto;line-height:1.6;">
+        Kjo faqe u krijua nga <strong style="color:#94a3b8;">Sasso Beach</strong>.<br>
+        Të gjitha rezervimet ruhen në mënyrë lokale për administratën e stafit.
+      </p>
+      <p style="color:#334155;font-size:0.75rem;margin-top:8px;">
+        Powered by Beach Tent System v1.0
+      </p>
+    </div>
+  </div>
+</footer>
+
+<div class="toast" id="toast"></div>
+
+<!-- WhatsApp floating button -->
+<a class="wa-float" href="https://wa.me/355694258630" target="_blank" rel="noopener" title="Na shkruaj në WhatsApp" aria-label="WhatsApp">
+  <svg viewBox="0 0 24 24" width="28" height="28" fill="currentColor"><path d="M17.472 14.382c-.297-.149-1.758-.867-2.03-.967-.273-.099-.471-.148-.67.15-.197.297-.767.966-.94 1.164-.173.199-.347.223-.644.075-.297-.15-1.255-.463-2.39-1.475-.883-.788-1.48-1.761-1.653-2.059-.173-.297-.018-.458.13-.606.134-.133.298-.347.446-.52.149-.174.198-.298.298-.497.099-.198.05-.371-.025-.52-.075-.149-.669-1.612-.916-2.207-.242-.579-.487-.5-.669-.51-.173-.008-.371-.01-.57-.01-.198 0-.52.074-.792.372-.272.297-1.04 1.016-1.04 2.479 0 1.462 1.065 2.875 1.213 3.074.149.198 2.096 3.2 5.077 4.487.709.306 1.262.489 1.694.625.712.227 1.36.195 1.871.118.571-.085 1.758-.719 2.006-1.413.248-.694.248-1.289.173-1.413-.074-.124-.272-.198-.57-.347m-5.421 7.403h-.004a9.87 9.87 0 01-5.031-1.378l-.361-.214-3.741.982.998-3.648-.235-.374a9.86 9.86 0 01-1.51-5.26c.001-5.45 4.436-9.884 9.888-9.884 2.64 0 5.122 1.03 6.988 2.898a9.825 9.825 0 012.893 6.994c-.003 5.45-4.437 9.884-9.885 9.884m8.413-18.297A11.815 11.815 0 0012.05 0C5.495 0 .16 5.335.157 11.892c0 2.096.547 4.142 1.588 5.945L.057 24l6.305-1.654a11.882 11.882 0 005.683 1.448h.005c6.554 0 11.89-5.335 11.893-11.893a11.821 11.821 0 00-3.48-8.413z"/></svg>
+</a>
+
+<script src="js/i18n.js"></script>
+<script src="js/firebase.js"></script>
+<script src="js/chat.js"></script>
+<script>
+  const SPOTS_TOTAL = 30;
+  let takenSpots = {};
+
+  function loadAdminSettings() {
+    const logoEl = document.getElementById('siteLogo');
+    const logoImg = localStorage.getItem('bt_logo_img');
+    const logoText = localStorage.getItem('bt_logo_text') || 'Beach Tent';
+    if (logoImg) {
+      logoEl.innerHTML = `<img src="${logoImg}" alt="Logo"><span>${logoText}</span>`;
+    } else {
+      logoEl.textContent = logoText;
+    }
+
+    const primary = localStorage.getItem('bt_color_primary');
+    const dark = localStorage.getItem('bt_color_dark');
+    const footer = localStorage.getItem('bt_color_footer');
+    if (primary) {
+      document.querySelectorAll('.btn-submit, .spot-btn, .nav-cta').forEach(el => el.style.background = primary);
+      document.querySelectorAll('.btn-primary').forEach(el => { el.style.background = '#fff'; el.style.color = dark || '#0c4a6e'; });
+    }
+    if (dark) {
+      document.querySelector('.hero-bg').style.background = `linear-gradient(135deg, ${dark} 0%, ${primary || '#0ea5e9'} 100%)`;
+    }
+    if (footer) {
+      document.querySelector('footer').style.background = footer;
+    }
+
+    const imgKeys = { about: 'aboutImage', bar: 'barImage', umb: 'umbImage', gazebo: 'gazeboImage' };
+    Object.entries(imgKeys).forEach(([key, elId]) => {
+      const stored = localStorage.getItem('bt_img_' + key);
+      const el = document.getElementById(elId);
+      if (stored && el) {
+        el.style.backgroundImage = `url('${stored}')`;
+        el.style.backgroundSize = 'cover';
+        el.style.backgroundPosition = 'center';
+        el.textContent = '';
+      }
+    });
+
+    let slides = [];
+    try { slides = JSON.parse(localStorage.getItem('bt_slides')) || []; } catch(e) {}
+
+  // Slider
+  let slideIndex = 0;
+  let slideTimer = null;
+
+  function initSlider() {
+    let slides = [];
+    try { slides = JSON.parse(localStorage.getItem('bt_slides')) || []; } catch(e) {}
+
+    for (let i = 0; i < 3; i++) {
+      const el = document.getElementById('heroSlide' + i);
+      if (!el) continue;
+      if (slides[i]) {
+        el.style.backgroundImage = `url('${slides[i]}')`;
+        el.classList.add('active');
+      } else if (i === 0) {
+        el.classList.add('active');
+      }
+    }
+
+    const dotsEl = document.getElementById('heroDots');
+    dotsEl.innerHTML = '';
+    slides.forEach((_, i) => {
+      const btn = document.createElement('button');
+      btn.className = i === 0 ? 'active' : '';
+      btn.addEventListener('click', () => goToSlide(i));
+      dotsEl.appendChild(btn);
+    });
+
+    slideIndex = 0;
+    if (slides.length > 1) { clearInterval(slideTimer); slideTimer = setInterval(nextSlide, 5000); }
+    if (slides.length === 0) dotsEl.innerHTML = '';
+  }
+
+  function goToSlide(i) {
+    let slides = [];
+    try { slides = JSON.parse(localStorage.getItem('bt_slides')) || []; } catch(e) {}
+    if (!slides[i]) return;
+    document.querySelectorAll('.hero-slide').forEach(el => el.classList.remove('active'));
+    const el = document.getElementById('heroSlide' + i);
+    if (el) el.classList.add('active');
+    document.querySelectorAll('.hero-dots button').forEach((btn, idx) => btn.classList.toggle('active', idx === i));
+    slideIndex = i;
+  }
+
+  function nextSlide() {
+    let slides = [];
+    try { slides = JSON.parse(localStorage.getItem('bt_slides')) || []; } catch(e) {}
+    if (slides.length <= 1) return;
+    goToSlide((slideIndex + 1) % slides.length);
+  }
+
+  // Bookings
+  function getBookings() {
+    try { return JSON.parse(localStorage.getItem('bt_bookings')) || []; } catch(e) { return []; }
+  }
+  function saveBookings(list) { localStorage.setItem('bt_bookings', JSON.stringify(list)); }
+
+  function getTakenSpots(date) {
+    const bookings = getBookings();
+    const taken = new Set();
+    bookings.forEach(b => { if (b.date === date) taken.add(Number(b.spot)); });
+    return taken;
+  }
+
+  let selectedSpot = null;
+  let selectedType = null;
+  const dateInput = document.getElementById('date');
+  const typeSelect = document.getElementById('type');
+  const spotSelector = document.getElementById('spotSelector');
+  const availableCount = document.getElementById('availableCount');
+  const totalPrice = document.getElementById('totalPrice');
+
+  const today = new Date().toISOString().split('T')[0];
+  dateInput.value = today;
+  dateInput.min = today;
+
+  function renderSpots() {
+    const date = dateInput.value;
+    const taken = getTakenSpots(date);
+    const type = typeSelect.value;
+    const total = type === 'gazebo' ? 2 : SPOTS_TOTAL;
+
+    // Old grid
+    spotSelector.innerHTML = '';
+    for (let i = 1; i <= total; i++) {
+      const btn = document.createElement('button');
+      btn.textContent = i;
+      btn.dataset.index = i;
+      if (taken.has(i)) { btn.classList.add('taken'); btn.disabled = true; }
+      else if (selectedSpot === i && type === (selectedType || 'cadër')) { btn.classList.add('selected'); }
+      btn.addEventListener('click', () => selectSpot(i));
+      spotSelector.appendChild(btn);
+    }
+
+    const nonTaken = Array.from(spotSelector.children).filter(b => !b.classList.contains('taken')).length;
+    availableCount.textContent = nonTaken;
+
+    // Beach map — cinema style
+    const rowsEl = document.getElementById('beachRows');
+    if (!rowsEl) return;
+    rowsEl.innerHTML = '';
+    const COLS = 6;
+    const ROWS = total === 2 ? 1 : Math.ceil(total / COLS);
+    const rowLabels = ['A','B','C','D','E'];
+    for (let r = 0; r < ROWS; r++) {
+      const row = document.createElement('div');
+      row.className = 'row';
+      const rnum = document.createElement('div');
+      rnum.className = 'rnum';
+      rnum.textContent = rowLabels[r] || (r + 1);
+      row.appendChild(rnum);
+      for (let c = 0; c < COLS; c++) {
+        const num = r * COLS + c + 1;
+        if (num > total) { const empty = document.createElement('div'); row.appendChild(empty); continue; }
+        const seat = document.createElement('div');
+        seat.className = 'seat';
+        if (taken.has(num)) { seat.classList.add('taken'); }
+        else if (selectedSpot === num && type === (selectedType || 'cadër')) { seat.classList.add('selected'); }
+        seat.innerHTML = `<span class="seat-icon">💺</span> ${num}`;
+        seat.addEventListener('click', () => selectSpot(num));
+        row.appendChild(seat);
+      }
+      rowsEl.appendChild(row);
+    }
+
+    updateTotal();
+  }
+
+  function selectSpot(index) {
+    const taken = getTakenSpots(dateInput.value);
+    if (taken.has(index)) return;
+    if (selectedSpot === index && (selectedType || 'cadër') === typeSelect.value) {
+      selectedSpot = null; selectedType = null;
+    } else {
+      selectedSpot = index; selectedType = typeSelect.value;
+    }
+    renderSpots();
+  }
+
+  function updateTotal() {
+    const type = typeSelect.value;
+    const price = type === 'gazebo' ? 3000 : 1000;
+    const euro = type === 'gazebo' ? 3 : 1;
+    totalPrice.textContent = `${price.toLocaleString()} lekë (≈ ${euro * 10} €)`;
+  }
+
+  dateInput.addEventListener('change', () => { selectedSpot = null; selectedType = null; renderSpots(); });
+  typeSelect.addEventListener('change', () => { selectedSpot = null; selectedType = null; renderSpots(); });
+
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg;
+    t.classList.add('show');
+    setTimeout(() => t.classList.remove('show'), 3000);
+  }
+
+  document.getElementById('bookingForm').addEventListener('submit', function(e) {
+    e.preventDefault();
+    const date = dateInput.value;
+    const type = typeSelect.value;
+    const name = document.getElementById('name').value.trim();
+    const phone = document.getElementById('phone').value.trim();
+    const lang = typeof currentLang !== 'undefined' ? currentLang : 'sq';
+
+    if (!selectedSpot) { showToast(t('toast_select_spot')); return; }
+    if (!name || !phone) { showToast(t('toast_fill_fields')); return; }
+    if (!date) { showToast(t('toast_select_date')); return; }
+
+    const taken = getTakenSpots(date);
+    if (taken.has(selectedSpot)) { showToast(t('toast_taken')); return; }
+
+    const booking = {
+      id: Date.now(), date, spot: selectedSpot, type, name, phone,
+      created: new Date().toLocaleString(lang === 'sq' ? 'sq-AL' : 'en-US')
+    };
+    const bookings = getBookings();
+    bookings.push(booking);
+    saveBookings(bookings);
+    saveBookingToFirebase(booking);
+
+    showToast(`${t('toast_confirmed')} ${name}, ${lang === 'sq' ? 'vendi' : 'spot'} ${selectedSpot} ${lang === 'sq' ? 'më' : 'on'} ${date}.`);
+    selectedSpot = null; selectedType = null;
+    document.getElementById('name').value = ''; document.getElementById('phone').value = '';
+    renderSpots();
+  });
+
+  loadAdminSettings();
+  initSlider();
+  renderSpots();
+  applyTranslations();
+  initChat();
+  initFirebase();
+  // Sync bookings from server on load (merge, don't overwrite)
+  setTimeout(() => {
+    if (isFirebaseConfigured()) {
+      fetch(SERVER_URL + '/api/bookings')
+        .then(r => r.json())
+        .then(list => {
+          const local = getLocalBookings();
+          const merged = [...list];
+          local.forEach(lb => {
+            if (!merged.find(b => b.id === lb.id)) merged.push(lb);
+          });
+          localStorage.setItem('bt_bookings', JSON.stringify(merged));
+          renderSpots();
+        })
+        .catch(() => {});
+    }
+  }, 1000);
+</script>
+</body>
+</html>
